@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status, Request
 from sqlmodel import Session, col, select
 
 from db import get_session
@@ -6,7 +6,9 @@ from models.auth import User
 from models.errors import NOT_FOUND, UNAUTHORIZED
 from models.predict import Intent, PredictionRead, PredictRequest, PredictResponse
 from models.tables import PredictionRecord
+
 from security.auth import get_current_user
+from services.classificador import LoadedClassifier, predict_intent
 
 router = APIRouter(tags=["predict"], responses=UNAUTHORIZED)
 
@@ -104,3 +106,47 @@ def get_prediction(prediction: PredictionRecord = Depends(get_owned_prediction))
     - **Isolamento por dono (anti-BOLA):** id de outro usuário responde `404`, igual a um id inexistente.
     """
     return prediction
+
+
+
+
+# ====== Modelo de classificação TP4 ==========
+def get_classifier(request: Request) -> LoadedClassifier:
+    classifier = getattr(request.app.state, "classifier", None)
+    if classifier is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Modelo de classificação não carregado",
+        )
+    return classifier
+
+
+@router.post("/classify", response_model=PredictResponse, summary="Classifica a intenção do ticket description e retorna a probabilidade",)
+def classify_text(
+    payload: PredictRequest, 
+    user: User = Depends(get_current_user), 
+    session: Session = Depends(get_session),
+    classifier = Depends(get_classifier), 
+    ) -> PredictResponse:
+    """
+    Recebe `{"text": "..."}`, autentica via Bearer JWT, executa o pipeline treinado e devolve
+    a intenção prevista, a probabilidade associada e o modelo utilizado.
+    """
+    
+    intent, probability, model = predict_intent(classifier, payload.text)
+
+    record = PredictionRecord(
+        owner_id=user.id,
+        text=payload.text,
+        intent=intent.value,
+        confidence=probability,
+        model_version=model,
+    )
+    session.add(record)
+    session.commit()
+
+    return PredictResponse(
+        intent=intent,
+        confidence=probability,
+        model_version=model,
+    )

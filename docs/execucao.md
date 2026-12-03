@@ -1,5 +1,7 @@
 # Execução
 
+> **LEMBRE-SE DE INICIALIZAR AS VARIAVEIS DE AMBIENTE em `/fastapi/.env` e `/tests/.env`. Arquivos `.env.example` podem ser encontrados nos diretorios para servir como base.**
+
 ## Banco de dados
 
 De dentro de `fastapi/`:
@@ -53,3 +55,10 @@ jupyter nbconvert --to notebook --execute --inplace eda/eda_tp3.ipynb
 ```
 
 Ou abra no VS Code, escolha o kernel do `.venv` e execute **Run All**. O notebook faz uma única operação de I/O (a leitura do CSV) e nunca escreve em disco. A limpeza opera sobre uma cópia em memória, então o CSV original não muda.
+
+## Agente Openai
+Antes de executar o agente, garanta que a API está rodando. Então, em um novo terminal, execute:
+```sh
+cd fastapi
+python agent.py
+```

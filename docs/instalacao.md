@@ -9,6 +9,16 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 ```
 
+## Variaveis de ambiente
+Variaveis de ambiente são nescessarias para a configuração do projeto fastapi e de testes. Para isso é nescessario popular os arquivos `/fastapi/.env` e `/tests/.env`. É possivel usar como base os arquivos `.env.example`encontrados no mesmo diretorio.
+
+Alternativamente, é possivel exeutar os seguintes comandos (linux) para simplesmente clonar os arquivos `.env.example`:
+```sh
+cp fastapi/.env.example fastapi/.env
+cp tests/.env.example tests/.env
+```
+
+
 ## Dependências
 
 | Arquivo | Conteúdo | Quando usar |

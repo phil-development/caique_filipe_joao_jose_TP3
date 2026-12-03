@@ -4,10 +4,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from config import ALLOWED_ORIGINS, API_TITLE, API_VERSION, DATABASE_PATH
+from config import ALLOWED_ORIGINS, API_TITLE, API_VERSION, DATABASE_PATH, MODEL_NAME
 from routes import api_router
 from security.headers import SecurityHeadersMiddleware
 from security.rate_limit import limiter, rate_limit_exceeded_handler
+from services.classificador import load_classifier
 
 API_DESCRIPTION = """
 API de classificação de intenção de tickets de suporte ao cliente.
@@ -52,6 +53,9 @@ async def lifespan(app: FastAPI):
         raise RuntimeError(
             f"Banco nao encontrado em {DATABASE_PATH}. Rode 'python sqlite_database.py' dentro de fastapi/."
         )
+
+    app.state.classifier = load_classifier(MODEL_NAME)
+
     yield
 
 
