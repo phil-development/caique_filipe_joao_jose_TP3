@@ -27,9 +27,6 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt      # API, testes e notebook
 ```
 
-***LEMBRE-SE DE INICIALIZAR AS VARIAVEIS DE AMBIENTE em `/fastapi/.env` e `/tests/.env`.** Arquivos `.env.example` podem ser encontrados nos diretorios para servir como base.
-
-
 Para instalar só a API e os testes: `pip install -r fastapi/requirements.txt`.
 
 ## Banco de dados
@@ -99,13 +96,12 @@ A suíte tem 85 testes e usa o `TestClient` do FastAPI. Cada execução cria um 
 
 ## Integração contínua (GitHub Actions)
 
-O workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) roda a cada push, em qualquer branch, e em pull requests, lendo os segredos configurados no repositório:
+O workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) roda a cada push, em qualquer branch, e em pull requests:
 
 1. obtém o código (`actions/checkout`);
 2. configura o Python 3.13 (`actions/setup-python`);
 3. instala as dependências de `fastapi/requirements.txt`;
-4. Inicializa as variaveis de ambiente
-5. executa `pytest tests/ -v`.
+4. executa `pytest tests/ -v`.
 
 Se qualquer teste falhar, o pytest termina com código diferente de zero e o job falha. O resultado de cada execução fica na aba **Actions** do repositório.
 

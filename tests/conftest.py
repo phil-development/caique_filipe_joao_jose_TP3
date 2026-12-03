@@ -14,19 +14,13 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
-from dotenv import load_dotenv
 
-TESTS_DIR = Path(__file__).resolve().parent
-load_dotenv(TESTS_DIR / ".env", override=False)
-
-FASTAPI_DIR = TESTS_DIR.parent / "fastapi"
+FASTAPI_DIR = Path(__file__).resolve().parent.parent / "fastapi"
 sys.path.insert(0, str(FASTAPI_DIR))
 
-_tmp_prefix = os.getenv("TEST_TMP_PREFIX", "tp3-tests-")
-_db_filename = os.getenv("TEST_DB_FILENAME", "database.db")
-
-_tmp_dir = tempfile.mkdtemp(prefix=_tmp_prefix)
-os.environ["DATABASE_PATH"] = str(Path(_tmp_dir) / _db_filename)
+# O caminho do banco precisa estar definido antes de importar config/main.
+_tmp_dir = tempfile.mkdtemp(prefix="tp3-tests-")
+os.environ["DATABASE_PATH"] = str(Path(_tmp_dir) / "database.db")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -39,14 +33,8 @@ build_database(DATABASE_PATH)
 from main import app  # noqa: E402
 from security.rate_limit import limiter  # noqa: E402
 
-ADMIN = (
-    os.getenv("TEST_ADMIN_USER", "admin"),
-    os.getenv("TEST_ADMIN_PASSWORD", "Infnet@2025"),
-)
-ANALISTA = (
-    os.getenv("TEST_ANALISTA_USER", "analista"),
-    os.getenv("TEST_ANALISTA_PASSWORD", "Analista@2025"),
-)
+ADMIN = ("admin", "Infnet@2025")
+ANALISTA = ("analista", "Analista@2025")
 
 
 @pytest.fixture(scope="session")

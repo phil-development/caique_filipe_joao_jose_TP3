@@ -7,7 +7,7 @@ from sqlmodel import Field, SQLModel
 
 def _utcnow() -> datetime:
     # SQLite nao guarda fuso; o projeto padroniza em UTC sem tzinfo (igual ao script de seed).
-    return datetime.now(timezone.utc)
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class UserRecord(SQLModel, table=True):

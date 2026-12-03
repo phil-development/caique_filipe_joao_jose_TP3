@@ -16,9 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    env:
-      SECRET_KEY: ${{ secrets.SECRET_APP_KEY }}
-
     steps:
       - name: Obter o codigo do repositorio
         uses: actions/checkout@v5
@@ -34,11 +31,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r fastapi/requirements.txt
-
-      - name: Criar arquivos .env dos subprojetos
-        run: |
-          cp fastapi/.env.example fastapi/.env
-          cp tests/.env.example tests/.env
 
       - name: Executar os testes
         run: pytest tests/ -v
